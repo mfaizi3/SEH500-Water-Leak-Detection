@@ -26,7 +26,7 @@ int update_alarm(int sensor, int alarm, int button);
 // Global Variables
 
 volatile int sensor = 0;
-volatile int simulated_sensor = 1;
+volatile int simulated_sensor = 0;
 volatile int alarm = 0;
 volatile int button_pressed = 0;
 
@@ -54,22 +54,48 @@ int main(void) {
     sensor = 0;
     alarm = 0;
     button_pressed = 0;
-    // simulated_sensor = 0;
+    simulated_sensor = 0;
 
     func_led_off();
 
+    char command;
+
     // Begin sensor reading
+
+    PRINTF("Water Leak Detection System Started\r\n");
+
+    int previous_alarm = 0;
 
     while(1)
     {
-    	// Read the sensror
+    	// Check if a command was received
+
+    	if (DbgConsole_TryGetchar(&command) == kStatus_Success)
+    	{
+    		if(command == 'W' || command == 'w')
+    		{
+    			simulated_sensor = 1;
+    			PRINTF("Sensor changed to WET\r\n");
+    		}
+    		else if (command == 'D' || command == 'd')
+    		{
+    			simulated_sensor = 0;
+    			PRINTF("Sensor changed to DRY\r\n");
+    		}
+    		else if (command == 'S' || command == 's')
+    		{
+    			PRINTF("Sensor: %d, Alarm: %d\r\n" , sensor, alarm);
+    		}
+    	}
+
+    	// Read the sensor
     	sensor = read_sensor();
 
     	// Capture button pressed
     	int button = button_pressed;
     	button_pressed = 0;
 
-    	//Assembely
+    	//Assembly
     	alarm = update_alarm(sensor, alarm, button);
 
     	// LED control
@@ -80,6 +106,21 @@ int main(void) {
     	else
     	{
     		func_led_off();
+    	}
+
+    	// Serial Warning When Alarm changes
+    	if (alarm != previous_alarm)
+    	{
+    		if (alarm == 1)
+    		{
+    			PRINTF("Warning: Water leak detected!\r\n");
+    		}
+    		else
+    		{
+    			PRINTF("Alarm acknowledge. System normal.\r\n");
+    		}
+
+    		previous_alarm = alarm;
     	}
 
         /* 'Dummy' NOP to allow source level single stepping of
