@@ -25,6 +25,7 @@ void func_led_off();
 int read_sensor(void);
 int update_alarm(int sensor, int alarm, int button);
 int process_command(char command);
+
 int read_adc_raw(void);
 int detect_water(int adc_value, volatile int *wet_count);
 
