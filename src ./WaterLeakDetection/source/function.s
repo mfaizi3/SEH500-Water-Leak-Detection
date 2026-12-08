@@ -10,18 +10,11 @@
 
 setup:
 
-    ldr r1, =0x40048038     @ Enable Port B System Clock Gate Control Register 5 (SIM_SCGC5)
-    ldr r0, [r1]            @ read current register value
-    orr r0, r0, #(1<<10)    @ enable clock for port B (bit 10) Red + Blue
-    @orr r0, r0, #(1<<13)    @ enable clock for port E (bit 13) Green
-
-    @ orr r0, r0, #(1<<11)  @ For K66, red LED is at port C (bit 11)
-    str r0, [r1]            @ apply the new settings
-
-	@ Red LED
-    @ldr r1, =0x4004A058     @ PTB22 Pin Control Register (PORTB_PCR22)
-    @mov r0, #0x00000100     @ set pin to GPIO mode
-    @str r0, [r1]            @ apply the new settings
+	ldr r1, =0x40048038
+	ldr r0, [r1]
+	orr r0, r0, #(1<<10)    @ Enable Port B clock
+	orr r0, r0, #(1<<13)    @ Enable Port E clock
+	str r0, [r1]
 
 	@ Blue LED Configuration
     ldr r1, =0x4004A054     @ PTB21 Pin Control Register (PORTB_PCR21)
@@ -37,7 +30,7 @@ setup:
     @ Initial Off from func off for all ports (Red+Blue)
     ldr r1, =0x400FF040     @ GPIOB Port Data Output Register (GPIOB_PDOR)
     ldr r0, [r1]            @ read the current value sotred
-    @orr r0, r0, #(1<<22)    @ Set PTB22 High (Red off)
+
     orr r0, r0, #(1<<21)    @ Set PTB21 High (Blue off)
     str r0, [r1]            @ apply the new settings
 
@@ -55,7 +48,7 @@ setup:
 
 	ldr r1, =0x400FF054     @ GPIOB Port Data Output Register (GPIOB_PDDR)
     ldr r0, [r1]            @ read the current value sotred
-    @orr r0, r0, #(1<<22)    @ Red pin  = Output
+
     orr r0, r0, #(1<<21)    @ Blue pin = Output
     str r0, [r1]            @ apply the new settings
 
@@ -207,10 +200,6 @@ confirmed_wet:
 	mov r0, #1
 	bx lr
 
-//sensor_wet:
-
-//	mov r0, #1
-//	bx lr
 
 func_led_on:
 
@@ -236,7 +225,7 @@ func_led_off:
 
     ldr r1, =0x400FF040     @ GPIOB Port Data Output Register (GPIOB_PDOR)
     ldr r0, [r1]            @ read the current value sotred
-    @orr r0, r0, #(1<<22)    @ Set PTB22 High (Red off)
+
     orr r0, r0, #(1<<21)    @ Set PTB21 High (Blue off)
     str r0, [r1]            @ apply settings
 
